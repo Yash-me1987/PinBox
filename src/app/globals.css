@@ -1,0 +1,248 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 60 5% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 60 5% 14%;
+    --popover: 40 20% 98%;
+    --popover-foreground: 60 5% 14%;
+    --primary: 0 0% 12%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 60 5% 14%;
+    --muted: 40 10% 90%;
+    --muted-foreground: 50 3% 52%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 91%;
+    --input: 0 0% 91%;
+    --ring: 0 0% 20%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 60 6% 9%;
+    --foreground: 45 15% 93%;
+    --card: 60 5% 13%;
+    --card-foreground: 45 15% 93%;
+    --popover: 60 5% 13%;
+    --popover-foreground: 45 15% 93%;
+    --primary: 0 0% 92%;
+    --primary-foreground: 60 6% 9%;
+    --secondary: 60 4% 18%;
+    --secondary-foreground: 45 15% 93%;
+    --muted: 60 4% 18%;
+    --muted-foreground: 45 5% 60%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 60 6% 9%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 60 4% 22%;
+    --input: 60 4% 22%;
+    --ring: 0 0% 85%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* Pinbox startup mark and restrained theme transitions */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body, button, input, textarea, select, aside, main, header, article { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+.intro-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: hsl(var(--background)); transition: opacity 420ms ease, visibility 420ms ease; }
+.intro-visible { opacity: 1; visibility: visible; }
+.intro-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-brand { display:flex; flex-direction:column; align-items:center; gap:10px; animation: pinbox-arrive 650ms cubic-bezier(.2,.8,.2,1) both; }
+.intro-brand img { width:min(440px, 72vw); height:auto; max-height:42vh; object-fit:contain; border-radius:8px; animation: pinbox-arrive 650ms cubic-bezier(.2,.8,.2,1) both; }
+.intro-brand strong { font-size:26px; letter-spacing:-.04em; }
+.intro-brand span { font-size:12px; letter-spacing:.12em; color:hsl(var(--muted-foreground)); }
+@keyframes pinbox-arrive { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+
+/* Pinbox's Pinterest-inspired discovery layout */
+.pinbox-sidebar { background: hsl(var(--card)); border-color: hsl(var(--border)); }
+.pinbox-search { min-height: 48px; border: 0; border-radius: 999px; background: hsl(var(--secondary)); }
+.pinbox-masonry { columns: 2; column-gap: 18px; }
+.pinbox-masonry-item { break-inside: avoid; margin: 0 0 20px; }
+.pinbox-pin { border: 0; border-radius: 18px; padding: 0; overflow: hidden; box-shadow: none; background: transparent; }
+.pinbox-pin:hover { transform: translateY(-2px); box-shadow: 0 7px 24px rgb(0 0 0 / 8%); }
+.pinbox-pin-art { min-height: 126px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; border-radius:18px; background:var(--pin-art-bg, #f2eee8); }
+.pinbox-pin-art img.pinbox-thumb { width:100%; height:auto; max-height:360px; object-fit:cover; display:block; }
+.pinbox-pin-art img.pinbox-favicon { width:42px; height:42px; border-radius:12px; box-shadow:0 2px 12px rgb(0 0 0 / 10%); background:white; padding:7px; }
+.pinbox-pin-actions { opacity:0; transition:opacity 160ms ease; }
+.pinbox-pin:hover .pinbox-pin-actions, .pinbox-pin:focus-within .pinbox-pin-actions { opacity:1; }
+.pinbox-nav-item { min-height:48px; border-radius:999px; }
+@media (min-width: 768px) { .pinbox-masonry { columns: 3; } }
+@media (min-width: 1100px) { .pinbox-masonry { columns: 4; } }
+@media (min-width: 1450px) { .pinbox-masonry { columns: 5; } }
+@media (max-width: 420px) { .pinbox-masonry { columns: 1; } }
+
+
+/* Product polish pass: consistent motion, focus, and card entrance */
+:root { scroll-behavior: smooth; }
+html, body { min-height: 100%; }
+body { transition: background-color 240ms ease, color 240ms ease; }
+button, a, input, textarea, select, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, input, textarea, select {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(.2,.7,.2,1);
+}
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.pinbox-content-enter { animation: pinbox-content-enter 320ms cubic-bezier(.2,.75,.25,1) both; }
+@keyframes pinbox-content-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pinbox-masonry-item { animation: pinbox-card-enter 360ms cubic-bezier(.2,.75,.25,1) both; }
+.pinbox-masonry-item:nth-child(2) { animation-delay: 25ms; }
+.pinbox-masonry-item:nth-child(3) { animation-delay: 45ms; }
+.pinbox-masonry-item:nth-child(4) { animation-delay: 65ms; }
+.pinbox-masonry-item:nth-child(5) { animation-delay: 85ms; }
+.pinbox-masonry-item:nth-child(n+6) { animation-delay: 100ms; }
+@keyframes pinbox-card-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pinbox-pin { transition: transform 220ms cubic-bezier(.2,.75,.25,1), box-shadow 220ms ease; }
+.pinbox-pin-art img.pinbox-thumb { transition: transform 420ms cubic-bezier(.2,.75,.25,1); }
+.pinbox-pin:hover .pinbox-pin-art img.pinbox-thumb { transform: scale(1.025); }
+.pinbox-pin-actions { transform: translateY(4px); transition: opacity 180ms ease, transform 180ms ease; }
+.pinbox-pin:hover .pinbox-pin-actions, .pinbox-pin:focus-within .pinbox-pin-actions { opacity: 1; transform: translateY(0); }
+.pinbox-theme-toggle svg { transition: transform 240ms cubic-bezier(.2,.75,.25,1); }
+.pinbox-theme-toggle:hover svg { transform: rotate(-12deg) scale(1.08); }
+.pinbox-search { transition: background-color 220ms ease, box-shadow 220ms ease; }
+.pinbox-search:focus-visible { box-shadow: 0 0 0 4px hsl(var(--ring) / .10); }
+.pinbox-nav-item { transition: background-color 180ms ease, color 180ms ease, transform 180ms ease; }
+.pinbox-nav-item:active { transform: scale(.985); }
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  .pinbox-content-enter, .pinbox-masonry-item, .intro-brand, .intro-brand img { animation: none !important; }
+  .pinbox-pin, .pinbox-pin-art img.pinbox-thumb, .pinbox-pin-actions, .pinbox-theme-toggle svg { transition: none !important; }
+}
+
+
+/* Pass 2: finish card surfaces, touch interactions, and compact confirmations */
+.pinbox-pin { position: relative; isolation: isolate; border-radius: 18px; }
+.pinbox-pin:focus-within { outline: none; }
+.pinbox-pin-art { background: hsl(var(--secondary)); isolation: isolate; }
+.pinbox-pin-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 3%); }
+.pinbox-art-fallback { transition: filter 220ms ease, transform 320ms cubic-bezier(.2,.75,.25,1); }
+.pinbox-pin:hover .pinbox-art-fallback { filter: saturate(1.04); }
+.pinbox-pin .pinbox-pin-art img.pinbox-thumb { width: 100%; height: auto; min-height: 150px; max-height: 390px; object-fit: cover; }
+.pinbox-pin-actions button, .pinbox-pin-actions a { backdrop-filter: blur(10px); box-shadow: 0 3px 14px rgb(0 0 0 / 12%); transition: transform 180ms ease, background-color 180ms ease, color 180ms ease; }
+.pinbox-pin-actions button:hover, .pinbox-pin-actions a:hover { transform: translateY(-1px) scale(1.035); }
+.pinbox-delete-confirm { animation: pinbox-confirm-in 180ms cubic-bezier(.2,.75,.25,1) both; }
+@keyframes pinbox-confirm-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.pinbox-search:focus { background: hsl(var(--secondary)); box-shadow: 0 0 0 1px hsl(var(--ring) / .22), 0 4px 18px rgb(0 0 0 / 4%); }
+.pinbox-nav-item:hover { transform: translateX(2px); }
+.dark .pinbox-pin-actions button, .dark .pinbox-pin-actions a { background: rgb(30 30 28 / 90%); color: #f5f3ef; }
+.dark .pinbox-pin-actions button:hover, .dark .pinbox-pin-actions a:hover { background: rgb(48 48 45 / 96%); }
+@media (hover: none) { .pinbox-pin-actions { opacity: 1; transform: none; } .pinbox-pin-actions button, .pinbox-pin-actions a { min-width: 40px; min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .pinbox-delete-confirm { animation: none; } .pinbox-pin:hover .pinbox-art-fallback, .pinbox-pin-actions button:hover, .pinbox-pin-actions a:hover, .pinbox-nav-item:hover { transform: none; } }
+
+
+/* Pass 3: refined forms, modal motion, and polished loading skeletons */
+.pinbox-dialog-backdrop { animation: pinbox-backdrop-in 180ms ease-out both; }
+.pinbox-dialog-panel { transform-origin: center; animation: pinbox-dialog-in 240ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pinbox-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pinbox-dialog-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.pinbox-form-section { transition: border-color 180ms ease, background-color 180ms ease; }
+.pinbox-form-section:focus-within { border-color: hsl(var(--ring) / .45); background: hsl(var(--secondary) / .55); }
+.pinbox-skeleton { position: relative; overflow: hidden; background: hsl(var(--secondary)); }
+.pinbox-skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, hsl(var(--foreground) / .055), transparent); animation: pinbox-shimmer 1.35s ease-in-out infinite; }
+@keyframes pinbox-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .pinbox-dialog-backdrop, .pinbox-dialog-panel, .pinbox-skeleton::after { animation: none !important; } }
+
+/* Pass 4: finish the detail editor, settings surfaces, and mobile navigation */
+.pinbox-detail-backdrop { animation: pinbox-backdrop-in 180ms ease-out both; backdrop-filter: blur(3px); }
+.pinbox-detail-panel { animation: pinbox-detail-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pinbox-detail-in { from { opacity: .7; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+.pinbox-detail-panel label { line-height: 1.45; }
+.pinbox-detail-panel input:not([type="checkbox"]), .pinbox-detail-panel textarea, .pinbox-detail-panel select { min-height: 42px; border-radius: 10px; transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
+.pinbox-detail-panel textarea { resize: vertical; }
+.pinbox-detail-panel input:focus, .pinbox-detail-panel textarea:focus, .pinbox-detail-panel select:focus { border-color: hsl(var(--ring) / .7); box-shadow: 0 0 0 3px hsl(var(--ring) / .09); }
+.pinbox-settings-card { box-shadow: 0 1px 2px rgb(0 0 0 / 2%); transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.pinbox-settings-card:hover { border-color: hsl(var(--foreground) / .16); box-shadow: 0 8px 24px rgb(0 0 0 / 4%); }
+.pinbox-settings-grid > * { min-width: 0; }
+.pinbox-empty-state { background: linear-gradient(180deg, hsl(var(--card) / .6), hsl(var(--background))); }
+.pinbox-empty-state > div:first-child { box-shadow: inset 0 0 0 1px hsl(var(--border) / .7); }
+.pinbox-mobile-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex-shrink: 0; padding: 7px max(8px, env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right)); border-top: 1px solid hsl(var(--border)); background: hsl(var(--card) / .96); backdrop-filter: blur(18px); }
+.pinbox-mobile-nav-item { min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; color: hsl(var(--muted-foreground)); font-size: 10px; transition: color 160ms ease, background-color 160ms ease, transform 160ms ease; }
+.pinbox-mobile-nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pinbox-mobile-nav-item.is-active { color: hsl(var(--foreground)); background: hsl(var(--secondary)); font-weight: 600; }
+.pinbox-mobile-nav-item:active { transform: scale(.96); }
+@media (max-width: 767px) {
+  .pinbox-content-enter { padding-bottom: 1rem; }
+  .pinbox-detail-panel { max-width: none; border-left: 0; }
+  .pinbox-settings-card { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pinbox-detail-backdrop, .pinbox-detail-panel { animation: none !important; } }
+@media (max-width: 767px) {
+  .pinbox-mobile-nav { display: flex; gap: 4px; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  .pinbox-mobile-nav::-webkit-scrollbar { display: none; }
+  .pinbox-mobile-nav-item { flex: 0 0 68px; }
+}
+
+
+/* Pass 5: final consistency, resilient loading, and refined interactive states */
+:root { --pinbox-motion-fast: 140ms; --pinbox-motion-base: 200ms; --pinbox-motion-slow: 280ms; }
+::selection { background: hsl(var(--foreground) / .14); color: hsl(var(--foreground)); }
+html { scrollbar-gutter: stable; }
+body { text-rendering: optimizeLegibility; }
+button:disabled, [role="button"][aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
+button:not(:disabled):active { transition-duration: 80ms; }
+input::placeholder, textarea::placeholder { opacity: .78; }
+input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
+
+/* Consistent scrollbars without hiding the browser's scroll affordance. */
+* { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / .35) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / .28); border: 3px solid transparent; background-clip: padding-box; border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / .48); border: 3px solid transparent; background-clip: padding-box; }
+
+/* Keep hover treatments understated and avoid layout shifts. */
+.pinbox-settings-card, .pinbox-empty-state, .pinbox-mobile-nav-item, .pinbox-nav-item { -webkit-font-smoothing: antialiased; }
+.pinbox-settings-card:focus-within { border-color: hsl(var(--ring) / .55); }
+.pinbox-mobile-nav-item:focus-visible { outline-offset: -2px; }
+.pinbox-empty-state { border-radius: 20px; }
+.pinbox-empty-state > div:first-child { border-radius: 16px; }
+.pinbox-pin-art img { color: transparent; }
+.pinbox-pin-actions button:focus-visible, .pinbox-pin-actions a:focus-visible { outline-offset: 2px; }
+
+/* More legible controls in dark mode and on touch-first devices. */
+.dark .pinbox-search { background: hsl(var(--secondary) / .9); }
+.dark .pinbox-settings-card:hover { box-shadow: 0 8px 24px rgb(0 0 0 / 16%); }
+@media (hover: hover) and (pointer: fine) {
+  .pinbox-mobile-nav-item:hover { background: hsl(var(--secondary) / .8); }
+}
+@media (max-width: 767px) {
+  html { scrollbar-gutter: auto; }
+  .pinbox-search { min-height: 44px; }
+  .pinbox-pin { margin-bottom: 4px; }
+  .pinbox-mobile-nav { box-shadow: 0 -8px 24px rgb(0 0 0 / 3%); }
+  .dark .pinbox-mobile-nav { box-shadow: 0 -8px 24px rgb(0 0 0 / 15%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

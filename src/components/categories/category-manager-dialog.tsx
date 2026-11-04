@@ -1,0 +1,19 @@
+'use client';
+
+import { useState } from 'react';
+import { useCategories } from '@/hooks/use-categories';
+import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+
+interface CategoryManagerDialogProps { open: boolean; onOpenChange: (open: boolean) => void; }
+const field = 'min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none transition-shadow focus-visible:ring-4 focus-visible:ring-ring/10';
+export function CategoryManagerDialog({ open, onOpenChange }: CategoryManagerDialogProps) {
+  const [name, setName] = useState(''); const [editingId, setEditingId] = useState(''); const [editingName, setEditingName] = useState(''); const [error, setError] = useState('');
+  const { categories, addCategory, updateCategory, deleteCategory } = useCategories();
+  if (!open) return null;
+  const submit = async (event: React.FormEvent) => { event.preventDefault(); setError(''); try { if (editingId) { await updateCategory(editingId, editingName); setEditingId(''); setEditingName(''); } else { await addCategory(name); setName(''); } } catch (e) { setError(e instanceof Error ? e.message : 'Could not save category.'); } };
+  return <div className="pinbox-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[3px]" onMouseDown={(e) => { if (e.target === e.currentTarget) onOpenChange(false); }}><section role="dialog" aria-modal="true" aria-labelledby="category-manager-title" className="pinbox-dialog-panel w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6"><div className="flex items-center justify-between border-b border-border pb-4"><div><h2 id="category-manager-title" className="font-semibold">Manage categories</h2><p className="mt-1 text-xs text-muted-foreground">Deleting a category keeps its links and clears their category assignment.</p></div><button aria-label="Close" onClick={() => onOpenChange(false)} className="rounded-md p-2 hover:bg-secondary"><X size={17}/></button></div>
+    <form onSubmit={submit} className="mt-4 flex gap-2"><input autoFocus className={field} value={editingId ? editingName : name} onChange={(e) => editingId ? setEditingName(e.target.value) : setName(e.target.value)} placeholder={editingId ? 'Rename category' : 'New category name'} required/><button type="submit" className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground"><>{editingId ? <Save size={15}/> : <Plus size={15}/>}</>{editingId ? 'Save' : 'Add'}</button>{editingId && <button type="button" onClick={() => { setEditingId(''); setEditingName(''); }} className="rounded-md border border-border px-2 text-sm">Cancel</button>}</form>
+    {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+    <div className="mt-4 max-h-72 space-y-2 overflow-y-auto">{categories.map((category) => <div key={category.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm"><span className="min-w-0 flex-1 truncate">{category.name}</span><button aria-label={`Rename ${category.name}`} onClick={() => { setEditingId(category.id); setEditingName(category.name); setError(''); }} className="rounded p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"><Pencil size={15}/></button><button aria-label={`Delete ${category.name}`} onClick={async () => { if (window.confirm(`Delete category “${category.name}”? Saved links will be kept but will no longer have this category.`)) { try { await deleteCategory(category.id); if (editingId === category.id) setEditingId(''); } catch { setError('Could not delete category.'); } } }} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 size={15}/></button></div>)}{categories.length === 0 && <p className="py-5 text-center text-sm text-muted-foreground">No categories created yet.</p>}</div>
+  </section></div>;
+}
